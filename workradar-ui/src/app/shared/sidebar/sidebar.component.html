@@ -1,0 +1,64 @@
+<aside class="flex h-screen w-60 shrink-0 flex-col bg-sidebar-navy text-slate-200">
+  <div class="px-5 py-6">
+    <span class="font-display text-xl font-semibold text-white">WorkRadar</span>
+  </div>
+
+  <nav class="flex flex-col gap-1 px-3">
+    <a
+      routerLink="/dashboard"
+      routerLinkActive="bg-white/10 text-white"
+      class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white"
+    >
+      <svg class="h-4.5 w-4.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+        <rect x="3" y="3" width="6" height="6" rx="1" /><rect x="11" y="3" width="6" height="6" rx="1" />
+        <rect x="3" y="11" width="6" height="6" rx="1" /><rect x="11" y="11" width="6" height="6" rx="1" />
+      </svg>
+      Dashboard
+    </a>
+    <a
+      routerLink="/priority-feed"
+      routerLinkActive="bg-white/10 text-white"
+      class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white"
+    >
+      <svg class="h-4.5 w-4.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M4 5h12M4 10h12M4 15h8" stroke-linecap="round" />
+      </svg>
+      Priority feed
+    </a>
+    <a
+      routerLink="/search"
+      routerLinkActive="bg-white/10 text-white"
+      class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/5 hover:text-white"
+    >
+      <svg class="h-4.5 w-4.5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+        <circle cx="8.5" cy="8.5" r="5" /><path d="M16 16l-3.8-3.8" stroke-linecap="round" />
+      </svg>
+      Search
+    </a>
+  </nav>
+
+  <div class="mt-auto px-5 py-5">
+    <p class="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Sources</p>
+    <ul class="space-y-2">
+      @for (status of syncStatuses; track status.source) {
+        <li class="flex items-center justify-between text-sm text-slate-300">
+          <span class="flex items-center gap-2">
+            <span
+              class="h-2 w-2 rounded-full"
+              [class.bg-emerald-400]="status.status === 'ok'"
+              [class.bg-red-400]="status.status === 'error'"
+            ></span>
+            {{ sourceLabels[status.source] }}
+          </span>
+          <span class="text-xs" [class.text-red-300]="status.status === 'error'" [class.text-slate-500]="status.status === 'ok'">
+            @if (status.status === 'ok') {
+              Synced
+            } @else {
+              Failed
+            }
+          </span>
+        </li>
+      }
+    </ul>
+  </div>
+</aside>

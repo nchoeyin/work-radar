@@ -1,0 +1,82 @@
+<div class="mx-auto max-w-6xl space-y-6 p-8">
+  <div>
+    <h1 class="font-display text-2xl font-semibold text-slate-900">Priority feed</h1>
+    <p class="mt-1 text-sm text-slate-500">Every flagged and planned item, ranked.</p>
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex gap-2">
+      @for (tab of tabs; track tab.key) {
+        <button
+          type="button"
+          (click)="selectFilter(tab.key)"
+          class="rounded-lg px-3.5 py-2 text-sm font-medium"
+          [class.bg-primary-blue]="activeFilter === tab.key"
+          [class.text-white]="activeFilter === tab.key"
+          [class.bg-white]="activeFilter !== tab.key"
+          [class.text-slate-600]="activeFilter !== tab.key"
+          [class.border]="activeFilter !== tab.key"
+          [class.border-card-border]="activeFilter !== tab.key"
+        >
+          {{ tab.label }} ({{ countFor(tab.key) }})
+        </button>
+      }
+    </div>
+    @if (feed) {
+      <app-bulk-export-menu [items]="feed.items" [label]="activeTabLabel" />
+    }
+  </div>
+
+  @if (loading) {
+    <div class="py-12 text-center text-sm text-slate-500">Loading…</div>
+  } @else if (feed) {
+    <div class="rounded-xl border border-card-border bg-white">
+      <table class="w-full text-left text-sm">
+        <thead class="rounded-t-xl border-b border-card-border bg-page-bg text-xs uppercase tracking-wide text-slate-500">
+          <tr>
+            <th class="px-5 py-3 font-medium">#</th>
+            <th class="px-5 py-3 font-medium">Severity</th>
+            <th class="px-5 py-3 font-medium">Item and reason</th>
+            <th class="px-5 py-3 font-medium">Owner</th>
+            <th class="px-5 py-3 font-medium">Sources</th>
+            <th class="px-5 py-3 font-medium">Age</th>
+            <th class="px-5 py-3 font-medium"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-card-border">
+          @for (item of feed.items; track item.id) {
+            <tr [routerLink]="['/items', item.id]" class="cursor-pointer hover:bg-page-bg">
+              <td class="px-5 py-4 text-slate-400">{{ item.rank }}</td>
+              <td class="px-5 py-4">
+                <app-severity-badge [severity]="item.severity" [blocked]="item.isBlocked" />
+              </td>
+              <td class="px-5 py-4">
+                <p class="font-medium text-slate-900">{{ item.key }} · {{ item.title }}</p>
+                <p class="mt-0.5 text-slate-500">{{ item.reason }}</p>
+              </td>
+              <td class="px-5 py-4">
+                <span class="flex items-center gap-1.5 text-slate-600">
+                  <span class="flex h-5 w-5 items-center justify-center rounded-full bg-primary-blue/10 text-[10px] font-semibold text-primary-blue">
+                    {{ item.owner.initials }}
+                  </span>
+                  {{ item.owner.name }}
+                </span>
+              </td>
+              <td class="px-5 py-4">
+                <app-source-links [links]="item.sources" />
+              </td>
+              <td class="px-5 py-4 whitespace-nowrap text-slate-500">{{ formatAge(item.ageHours) }}</td>
+              <td class="px-5 py-4">
+                <app-export-menu [item]="item" />
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="px-5 py-10 text-center text-slate-500">No items in this view.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

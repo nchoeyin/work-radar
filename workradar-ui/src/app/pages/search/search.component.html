@@ -1,0 +1,101 @@
+<div class="mx-auto max-w-4xl space-y-6 p-8">
+  <div>
+    <h1 class="font-display text-2xl font-semibold text-slate-900">Search</h1>
+    <p class="mt-1 text-sm text-slate-500">Find related work across Jira, GitHub, Slack and email.</p>
+  </div>
+
+  <form (ngSubmit)="onSubmit()" class="relative">
+    <input
+      type="search"
+      name="q"
+      [(ngModel)]="query"
+      placeholder="Search for a ticket, PR, thread or topic…"
+      class="h-[52px] w-full rounded-xl border border-card-border bg-white pl-11 pr-4 text-sm placeholder:text-slate-400 focus:border-primary-blue focus:outline-none"
+    />
+    <svg class="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+      <circle cx="8.5" cy="8.5" r="5" /><path d="M16 16l-3.8-3.8" stroke-linecap="round" />
+    </svg>
+  </form>
+
+  <div class="flex flex-wrap gap-2">
+    <button
+      type="button"
+      (click)="clearSourceFilter()"
+      class="rounded-full px-3 py-1.5 text-xs font-medium"
+      [class.bg-primary-blue]="activeSources.length === 0"
+      [class.text-white]="activeSources.length === 0"
+      [class.bg-white]="activeSources.length !== 0"
+      [class.text-slate-600]="activeSources.length !== 0"
+      [class.border]="activeSources.length !== 0"
+      [class.border-card-border]="activeSources.length !== 0"
+    >
+      All {{ result ? '(' + countFor('all') + ')' : '' }}
+    </button>
+    @for (source of allSources; track source) {
+      <button
+        type="button"
+        (click)="toggleSource(source)"
+        class="rounded-full px-3 py-1.5 text-xs font-medium capitalize"
+        [class.bg-primary-blue]="activeSources.includes(source)"
+        [class.text-white]="activeSources.includes(source)"
+        [class.bg-white]="!activeSources.includes(source)"
+        [class.text-slate-600]="!activeSources.includes(source)"
+        [class.border]="!activeSources.includes(source)"
+        [class.border-card-border]="!activeSources.includes(source)"
+      >
+        {{ source }} {{ result ? '(' + countFor(source) + ')' : '' }}
+      </button>
+    }
+  </div>
+
+  @if (loading) {
+    <div class="py-10 text-center text-sm text-slate-500">Searching…</div>
+  } @else if (result) {
+    <div class="rounded-xl border border-card-border bg-ai-panel p-4">
+      <div class="mb-2 flex items-center gap-2">
+        <span class="rounded bg-primary-blue px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-white">AI</span>
+        <span class="text-xs font-medium text-slate-500">Answer</span>
+      </div>
+      @if (result.answerAvailable) {
+        <p class="text-sm leading-relaxed text-slate-800">{{ result.answer }}</p>
+      } @else {
+        <p class="text-sm font-medium text-slate-700">AI answer unavailable</p>
+        @if (result.answerErrorMessage) {
+          <p class="mt-1 text-xs text-slate-500">{{ result.answerErrorMessage }}</p>
+        }
+      }
+    </div>
+
+    <ul class="divide-y divide-card-border rounded-xl border border-card-border bg-white">
+      @for (item of result.results; track item.id) {
+        <li class="px-5 py-4">
+          <div class="flex items-center gap-2">
+            <span class="rounded border border-card-border px-1.5 py-0.5 text-[11px] font-medium capitalize text-slate-500">
+              {{ item.source }}
+            </span>
+            <p class="truncate text-sm font-medium text-slate-900" [innerHTML]="item.title | highlight: query"></p>
+          </div>
+          <p class="mt-1.5 text-sm text-slate-600" [innerHTML]="item.snippet | highlight: query"></p>
+          <div class="mt-1.5 flex items-center gap-3 text-xs text-slate-400">
+            @if (item.author) {
+              <span>{{ item.author.name }}</span>
+            }
+            <span>{{ formatClockTime(item.occurredAt) }}</span>
+            <a [href]="item.url" target="_blank" rel="noopener" class="font-medium text-primary-blue hover:underline">
+              Open in {{ item.source }}
+            </a>
+            @if (item.workItemId) {
+              <a [routerLink]="['/items', item.workItemId]" class="font-medium text-primary-blue hover:underline">
+                View item
+              </a>
+            }
+          </div>
+        </li>
+      } @empty {
+        <li class="px-5 py-10 text-center text-sm text-slate-500">No results.</li>
+      }
+    </ul>
+  } @else if (searched) {
+    <div class="py-10 text-center text-sm text-slate-500">No results.</div>
+  }
+</div>
